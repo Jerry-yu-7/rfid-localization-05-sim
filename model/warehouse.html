@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><style>@media(max-width:600px){header nav{overflow-x:auto;justify-content:flex-start!important}header nav *{font-size:12px!important}}html{overflow-x:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智简感知 · RFID 三维定位实验室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="twin.css"><script type="module" src="twin.js"></script></head>
+<body>
+<header><div class="wrap bar">
+<div class="logo"><svg width="43" height="44" viewBox="0 0 44 44" fill="none" stroke-width="3.4"><path stroke="#5cfbfc" d="M3 13 22 2l19 11-19 11Z"/><path stroke="#2cc7ff" d="m3 21 19 11 19-11"/><path stroke="#8667ff" d="m3 29 19 11 19-11"/></svg><div>智简感知<small>RFID  /  SPATIAL LAB</small></div></div>
+<nav><a style="color:#52efe3;text-decoration:none;white-space:nowrap" href="/">← 坐标预测</a><button class="on" id="home">三维定位</button><button id="results">批量结果</button><button id="help">模型与原理</button></nav>
+<span id="health"><i></i>连接中</span></div></header>
+<main class="wrap">
+<div class="title"><div><h1>三维货架仿真 <small>独立 XYZ 模型 · 仿真训练</small></h1><p id="setup">单天线双高度扫描</p></div>
+<div class="buttons"><button id="settings"><span data-i="tune"></span>参数设置</button><button id="make"><span data-i="pulse"></span>生成模拟信号</button><button id="predict" class="primary" disabled><span data-i="target"></span>预测 XYZ</button></div></div>
+<div id="msg" role="status" hidden></div>
+<div id="work">
+<section class="scene">
+<div id="stage">
+<div id="world"></div><div id="tags"></div><div class="shade"></div>
+<div class="hud"><div class="live" id="state">等待信号</div><div id="meta"></div></div>
+<div class="views"><button id="hideRail" aria-pressed="false">隐藏滑轨</button><button id="persp" class="on">透视</button><button id="straight">正视</button><button id="aerial">俯视</button><button id="full" aria-label="全屏" title="全屏"><span data-i="expand"></span></button></div>
+<div class="legend"><span><i></i>仿真真值</span><span><i></i>模型预测</span><span><i></i>偏差 ≥ 10 cm</span></div>
+<div class="gesture">点箱查看 · 拖动旋转 · 滚轮缩放</div><div id="noGL" hidden></div>
+</div>
+<div class="transport"><button id="play" aria-label="播放或暂停"><span data-i="play"></span></button><div class="track"><div class="row"><strong id="now">第 1 趟 · 45 cm</strong><span id="clock"></span></div><input aria-label="扫描进度" type="range" id="seek" value="0" min="0" max="10000"></div>
+<select id="speed" aria-label="播放倍率"><option>1×</option><option>2×</option><option>4×</option><option selected>8×</option><option>16×</option></select>
+<button id="rewind" aria-label="重新播放" title="重新播放"><span data-i="reset"></span></button></div>
+</section>
+<section id="detail">
+<div class="row"><h2><span data-i="cube"></span>单箱分析</h2><div class="pager"><button id="prev" aria-label="上一箱">‹</button><select id="tag" aria-label="选择箱子"></select><button id="next" aria-label="下一箱">›</button></div></div>
+<div class="row info"><p id="loc"></p><button class="link" id="focus">聚焦箱子 ⌖</button></div>
+<div id="diff"></div>
+<div id="d3"></div>
+<div class="row graphHead"><h2><span data-i="pulse"></span>原始信号</h2><small id="reading"></small></div>
+<div class="row sign"><span>RSSI 信号强度</span><b id="vRSSI">— dBm</b></div><canvas id="rssi" aria-label="RSSI 信号随时间变化"></canvas>
+<div class="row sign purple"><span>相位角</span><b id="vPhase">— rad</b></div><canvas id="phase" aria-label="相位角随时间变化"></canvas>
+<p class="chartHint">点击波形定位读数 · 两段曲线对应两次扫描</p>
+</section></div>
+<div id="summary"></div>
+<section id="list"><div class="row controls"><div><h2>逐箱预测与误差</h2><p>坐标与误差单位均为 cm，点击箱号返回三维场景。</p></div>
+<div class="buttons"><button id="raw"><span data-i="save"></span>信号 CSV</button><button id="export"><span data-i="save"></span>结果 CSV</button></div></div>
+<div class="filters"><input id="search" type="search" placeholder="查找箱号，如 A-02" aria-label="搜索箱号"><select id="filter" aria-label="筛选结果"><option value="">全部结果</option><option value="bad">误差 ≥ 10 cm</option><option value="fail">无法定位</option></select><select id="sort" aria-label="排序"><option value="">按箱号</option><option value="d">误差从大到小</option></select><small id="num"></small></div>
+<div class="scroll"><table><thead><tr><th>箱号</th><th>读数 低 / 高</th><th>真值 (X, Y, Z)</th><th>预测 (X, Y, Z)</th><th>|ΔX|</th><th>|ΔY|</th><th>|ΔZ|</th><th>三维误差</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer>RFID  /  3D LOCALIZATION <span>仿真实验 · 单天线顺序扫描 · 未接入现场硬件</span></footer></main>
+<dialog id="params"><form id="form"><div class="row"><h2>生成模拟 RSSI 与相位</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+<h3>货架布局</h3><div class="grid">
+<label>货架数量<select name="racks"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+<label>每架层数<select name="levels"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+<label>每层箱数<select name="per"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+<label>层间距 (cm)<input name="gap" type="number" min="26" max="40" required value="36"></label>
+<label>随机种子<input name="seed" type="number" min="0" max="999999" required value="29"></label><button type="button" class="link" id="random">随机换一组 ↻</button>
+</div><h3>采集与干扰</h3><div class="grid">
+<label>行程 (cm)<select name="rail"><option>84</option><option>120</option><option selected>150</option></select></label>
+<label>移动速度 (mm/s)<select name="speed"><option>20</option><option>25</option></select></label>
+<label>采集条件<select id="preset"><option value="normal">常规</option><option value="echo">强多径</option><option value="noise">强噪声</option><option value="both">双强干扰</option><option value="custom">自定义</option></select></label>
+<label>RSSI 噪声 σ (dB)<input type="number" name="noise" step=".1" min="0" max="6" value="1.2" required></label>
+<label>多径幅度系数<input type="number" name="echo" step=".01" min="0" max=".95" value=".25" required></label>
+<label>额外漏读率 (%)<input type="number" name="loss" min="0" max="98" value="10" required></label>
+</div>
+<p>同一根天线分别在 45、155 cm 高度扫描。相同参数和种子可复现同一轮数据，生成新信号后清空上次预测。</p>
+<div class="row final"><span id="total"></span><button class="primary" type="submit">生成信号并查看</button></div></form></dialog>
+<dialog id="method"><div class="row"><h2>三维定位怎么完成？</h2><button class="close" aria-label="关闭">×</button></div>
+<div style="display:flex;gap:18px;flex-wrap:wrap;margin:16px 0"><a href="/#flow" style="color:#52efe3">二维分轴模型流程图 ↗</a><a href="/#compare" style="color:#52efe3">Transformer 结构对比 ↗</a></div><h3>01　建立已知坐标的虚拟场景</h3><p>每个箱子放置一个标签，真值是标签中心。面向货架，地面右侧为原点，X 向左，Y 沿货架纵深，Z 向上。生成器为货架设置不同深度，并在每个货位内随机摆放。</p>
+<h3>02　双高度滑轨采集</h3><p>天线沿 X 轴从左向右扫描两次。信号由 920.625 MHz 往返相位、距离衰减、墙面和地面反射、噪声、随机标签偏差和漏读构成。每秒 6 次读数机会。回放不计换高和复位耗时，场景光束用于示意。</p>
+<h3>03　从信号回归连续 XYZ</h3><p>同一高度的直线扫描难以区分纵深与高度。后端用两趟相位和 RSSI 联合拟合初始位置，再用两层四头 Transformer 对三个坐标作残差修正。预测请求不含箱号、货架层数或真值。任何一趟少于 20 次读数或轨迹覆盖小于 55% 时，标为无法定位。</p>
+<h3>04　误差与限制</h3><p>逐轴显示绝对误差，三维误差为预测点与真值的欧氏距离。平均值与 P90 仅统计成功点，成功率以全部箱子为分母。10 cm 为筛选阈值。模型由独立合成样本训练，场景与模型共享传播假设，结果不能代表现场精度。</p>
+<p id="validation"></p></dialog>
+</body></html>

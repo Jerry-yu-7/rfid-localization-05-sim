@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智简感知 · RFID 分轴定位</title><link rel="icon" href="data:,"><link rel="stylesheet" href="axis.css"><script defer src="axis.js"></script>
+</head>
+<body>
+<header><div class="shell bar">
+<a class="brand" href="/"><svg width="40" height="42" viewBox="0 0 44 44" fill="none" stroke-width="3.4" stroke-linejoin="round"><path stroke="#42ebce" d="M3 13 22 2l19 11-19 11Z"/><path stroke="#43c5db" d="m3 21 19 11 19-11"/><path stroke="#7997ff" d="m3 29 19 11 19-11"/></svg><span>智简感知<small>RFID SPATIAL LAB</small></span></a>
+<nav><a href="#predict" data-view="predict">坐标预测</a><a href="#flow" data-view="flow">模型流程</a><a href="#compare" data-view="compare">结构对比</a><a href="/warehouse.html">三维货架 <i data-icon="out"></i></a></nav>
+<span id="status" role="status">连接模型中</span>
+</div></header>
+<main class="shell">
+<div id="predict">
+<div class="heading"><div><h1>单天线 RFID 仿真定位</h1><p>导入仿真样例 CSV 或生成仿真信号，用分轴模型预测每个标签对应的箱底中心坐标。</p></div>
+<button id="info"><i data-icon="database"></i> 仿真训练集 <strong>640</strong> 条 <i data-icon="right"></i></button></div>
+<div class="layout">
+<section class="signal">
+<div class="row"><h2><i data-icon="activity"></i>预测数据</h2><button class="link" id="saveSignal"><i data-icon="down"></i>信号 CSV</button></div>
+<div class="tabs"><button id="sampleBtn" aria-pressed="true">仿真样例</button><button id="manualBtn" aria-pressed="false">粘贴 / 导入 CSV</button></div>
+<div id="simPane">
+<div class="controls"><label>仿真环境<select id="condition"><option value="nominal">物理仿真 · 常规</option><option value="clean">物理仿真 · 直达</option><option value="strong_noise">物理仿真 · 强噪声</option><option value="strong_multipath">物理仿真 · 强多径</option></select></label>
+<label>随机种子<input id="seed" type="number" min="0" max="999999" value="731"></label>
+<button id="random" title="随机生成新的信号和位置"><i data-icon="refresh"></i>换一组</button></div>
+<details id="settings"><summary>仿真参数 <span>84 cm　·　20 mm/s　·　920.625 MHz</span></summary>
+<div class="settings"><label>参考 X (cm)<input type="number" value="83" step="0.1" min="25" max="175" id="sx"></label><label>参考 Y (cm)<input type="number" value="116" step="0.1" min="25" max="175" id="sy"></label><button id="generate">生成信号</button></div>
+<p id="explain"></p><p>参考坐标范围 25–175 cm，仅用于生成和核对，预测接口只接收信号与时长。</p></details>
+</div>
+<div id="manualPane" hidden>
+<div class="row"><button id="load" class="link"><i data-icon="file"></i>导入 CSV</button><input hidden id="upload" type="file" accept=".csv,.txt,text/csv"><button class="link" id="fill">填入样例</button><button class="link" id="clear">清空</button></div>
+<div id="editor">
+<textarea spellcheck="false" wrap="off" id="data" aria-label="仿真标签数据或三列信号" placeholder="time_s,rssi_dbm,phase_rad&#10;请填入仿真样例"></textarea>
+<div class="row"><p>仅使用仿真数据，如 SIM-161.csv。<br>也可输入三列信号（秒、dBm、弧度）。</p><label>时长 (s)<input id="duration" type="number" min="40" max="50" value="42" step="any"></label></div>
+</div>
+<div id="reader" hidden>
+<div class="row"><strong id="filename"></strong><button class="link" id="edit">查看原文</button></div>
+<div id="readerMeta"></div>
+<div class="tagline labels"><span>标签 EPC · 点击切换</span><span>读数</span><span>X / cm</span><span>Y / cm</span></div>
+<div id="tags"></div>
+<p id="ignored"></p>
+</div>
+</div>
+<div id="error" role="alert" hidden></div>
+<div id="plots">
+<div class="row"><div class="plotname"><b></b>RSSI <small>dBm</small></div><small id="npoints"></small></div><canvas id="rssi" aria-label="RSSI 时间曲线"></canvas>
+<div class="row"><div class="plotname purple"><b></b>相位角 <small>rad</small></div><small id="time"></small></div><canvas id="phase" aria-label="相位角时间曲线"></canvas>
+</div>
+<button id="run" class="primary"><i data-icon="target"></i><span id="runLabel">预测坐标</span> <i data-icon="arrow"></i></button>
+</section>
+<section class="result">
+<div class="row"><h2><i data-icon="map"></i>平面定位结果</h2><button class="link" id="saveResult"><i data-icon="down"></i>导出结果</button></div>
+<div class="coords">
+<div><span><b>X</b> 横向坐标</span><strong id="x">—</strong><small>cm</small></div>
+<div><span><b>Y</b> 纵深坐标</span><strong id="y">—</strong><small>cm</small></div>
+<div><span id="metric">平面误差</span><strong id="err">—</strong><small id="metricUnit">cm</small></div>
+</div>
+<div class="chart" id="map"><canvas id="plane" aria-label="平面位置与仿真参考坐标"></canvas><div id="pending" hidden>输入信号后点击「预测坐标」</div></div>
+<div class="row legend"><span><b></b><span id="pointLegend">预测位置</span></span><span id="others" hidden><b></b>其他标签</span><span id="refLegend"><b></b>仿真真值</span><label><input id="points" type="checkbox">仿真点位</label></div>
+<div class="foot row"><span id="ref"></span><span id="gate"></span></div>
+</section>
+</div>
+<section class="route"><div class="row"><h2><i data-icon="flow"></i>本次推理流程</h2><a href="#flow">展开模型流程图 <i data-icon="arrow"></i></a></div>
+<div id="stages"></div></section>
+</div>
+<div id="docs" hidden>
+<div class="heading"><div><h1 id="docTitle"></h1><p id="intro"></p></div><a class="back" href="#predict">返回坐标预测 <i data-icon="arrow"></i></a></div>
+<section class="diagram"><div class="row tools"><div><button id="showFlow">模型流程</button><button id="showCompare">Transformer 对比</button></div>
+<div><button id="minus" aria-label="缩小">−</button><button id="fit">适应窗口</button><button id="plus" aria-label="放大">＋</button><button id="full" title="全屏" aria-label="全屏"><i data-icon="full"></i></button><a id="saveFig" download><i data-icon="down"></i>原图</a></div></div>
+<div id="frame"><img id="fig" draggable="false" alt="模型图"></div></section>
+<div id="readout"></div></div>
+<footer><span>智简感知　/　单天线 RFID 定位实验室</span><span>二维模型 · 仿真训练　 /　 三维模型 · 仿真训练</span></footer>
+</main>
+<dialog id="detail"><div class="row"><h2 id="detailTitle"></h2><form method="dialog"><button aria-label="关闭" class="close">×</button></form></div><div id="detailBody"></div></dialog>
+</body></html>
