@@ -11,7 +11,7 @@ import numpy as np
 from rf3d import generate,predict,HEIGHTS,CENTER
 
 ROOT=Path(__file__).resolve().parent
-ADDRESS="127.0.0.1:8796"
+ADDRESS="127.0.0.1:8797"
 LOCK=threading.Lock()
 BOUNDS={'racks':(1,4),'levels':(1,5),'per':(1,4),'seed':(0,999999),'gap':(26,40),
         'rail':(84,150),'speed':(20,25),'noise':(0,6),'echo':(0,.95),'loss':(0,98)}
@@ -110,9 +110,9 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=='__main__':
     url='http://'+ADDRESS
     try:
-        server=ThreadingHTTPServer(('127.0.0.1',8796),Handler)
+        server=ThreadingHTTPServer(('127.0.0.1',8797),Handler)
     except OSError:
-        if not json.load(urlopen(url+'/status',timeout=2)).get('simulation_only'):raise RuntimeError('8796 已被其他服务占用，请先关闭旧服务')
+        if not json.load(urlopen(url+'/status',timeout=2)).get('simulation_only'):raise RuntimeError('8797 已被其他服务占用，请先关闭旧服务')
         webbrowser.open(url)
     else:
         print(url)

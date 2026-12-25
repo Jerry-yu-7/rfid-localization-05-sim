@@ -6,7 +6,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python server.py --open
 
-也可依次双击“首次安装依赖.cmd”和“启动定位平台.cmd”。浏览器访问 http://127.0.0.1:8796/ 。若端口占用请先关闭旧版服务。按 Ctrl+C 停止服务。
+也可依次双击“首次安装依赖.cmd”和“启动定位平台.cmd”。浏览器访问 http://127.0.0.1:8797/ 。若端口占用请先关闭旧版服务。按 Ctrl+C 停止服务。
 已附仿真权重 axis_candidate.joblib、dual_height.pt。仅加载自己训练或可信来源的权重。请保留 dataset 和 model 的同级目录结构。
 页面可直接生成单标签信号，也可在“粘贴 / 导入 CSV”中导入 ../dataset/demo/SIM-161.csv。多标签需使用 SIM- 标识，三列格式仅用于仿真信号回放。服务不向外部上传输入。
 
